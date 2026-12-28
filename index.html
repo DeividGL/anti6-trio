@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anti-6</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anti-6">
+<meta name="theme-color" content="#eaf0ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10201d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Anti-6</h1>
+  <nav aria-label="Secciones">
+    <button data-tab="jugar" aria-current="page">Jugar</button>
+    <button data-tab="resultados">Resultados</button>
+    <button data-tab="historial">Historial</button>
+  </nav>
+</header>
+<main>
+  <section id="jugar">
+    <div class="board-col">
+      <div class="meta"><span id="turno"></span><span id="grupo"></span></div>
+      <div id="grid" class="grid" role="group" aria-label="Tablero de 3 filas por 4 columnas"></div>
+      <div class="row">
+        <button id="undo" class="plain">Deshacer</button>
+        <button id="skip" class="plain">Terminar sin trío</button>
+      </div>
+    </div>
+    <div class="side">
+      <div id="advice" aria-live="polite"><h2 id="adv-title"></h2><p id="adv-text"></p></div>
+      <div id="keypad" class="keypad" role="group" aria-label="Número que salió"></div>
+      <div id="odds"></div>
+      <div id="tally" class="tally"></div>
+      <label class="note">Nota de la partida <input id="note" type="text" maxlength="200" placeholder="Nivel, modo, algo raro…"></label>
+      <button id="next" class="primary" hidden>Siguiente partida</button>
+    </div>
+  </section>
+  <section id="resultados" hidden></section>
+  <section id="historial" hidden>
+    <div class="row">
+      <button id="share" class="primary">Exportar historial</button>
+      <button id="csv" class="plain">Exportar CSV</button>
+      <button id="import" class="plain">Importar</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="msg" role="status"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<dialog id="dlg"><p id="dlg-text"></p><div class="row"><button id="dlg-no" class="plain">Cancelar</button><button id="dlg-yes" class="primary"></button></div></dialog>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
