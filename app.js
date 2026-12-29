@@ -45,7 +45,7 @@ function press(v) {
   if (sel == null) return;
   if (g.outcome) { g.after.push({ cell: sel, v }); sel = null; save(); return drawPlay(); }
   const r = ranked.find(x => x.cell === sel), round = x => +x.toFixed(4);
-  g.moves.push({ cell: sel, v, rec: g.rec, best: ranked[0].cell, win: round(r.win), p: { 6: round(r.p[6]), 7: round(r.p[7]), 8: round(r.p[8]), 9: round(r.p[9]) }, t: new Date().toISOString() });
+  g.moves.push({ cell: sel, v, rec: g.rec, best: ranked[0].cell, win: round(A.winChance(modelNow, A.counts(g.moves))), score: round(r.win), p: { 6: round(r.p[6]), 7: round(r.p[7]), 8: round(r.p[8]), 9: round(r.p[9]) }, t: new Date().toISOString() });
   g.outcome = A.outcome(g.moves); g.rec = null;
   if (g.outcome) g.end = new Date().toISOString();
   recommend(); save(); drawPlay();
@@ -88,7 +88,7 @@ function drawPlay() {
     $('adv-text').textContent = g.after.length + g.moves.length === 12 ? 'Tablero completo capturado.' : 'Si el juego te enseña las casillas que faltaban, tócalas y captura su número. Ese dato es el que más ayuda.';
   } else {
     $('adv-title').textContent = sel === g.rec ? `Abre ${cellName(sel)}` : `Elegiste ${cellName(sel)}`;
-    $('adv-text').textContent = `Luego toca el número que salió. Probabilidad estimada de acabar en 7, 8 o 9: ${pct(r.win)}.`;
+    $('adv-text').textContent = `Luego toca el número que salió. Probabilidad estimada de acabar en 7, 8 o 9: ${pct(A.winChance(modelNow, c))}.`;
   }
   const kp = $('keypad'); kp.replaceChildren();
   for (const v of A.VALUES) { const b = el('button', 'c' + v, v); b.disabled = sel == null; b.onclick = () => press(v); kp.append(b); }
@@ -181,8 +181,9 @@ const stamp = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
 $('share').onclick = () => deliver(`anti6-historial-${stamp()}.json`, 'application/json', JSON.stringify({ app: 'anti6', version: 1, games: finished() }, null, 1));
 $('csv').onclick = () => {
   const q = x => { let s = String(x ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['partida', 'inicio', 'grupo', 'prueba', 'trio', 'turno', 'fila', 'columna', 'recomendada_fila', 'recomendada_columna', 'salio', 'p6', 'p7', 'p8', 'p9', 'prob_ganar', 'nota']];
-  for (const g of finished()) g.moves.forEach((m, i) => { const p = m.p || {}, rc = m.rec; rows.push([g.id, g.start, g.arm, g.test ? 'si' : 'no', g.outcome, i + 1, Math.floor(m.cell / 4) + 1, m.cell % 4 + 1, rc == null ? '' : Math.floor(rc / 4) + 1, rc == null ? '' : rc % 4 + 1, m.v, p[6], p[7], p[8], p[9], m.win, g.note]); });
+  const rows = [['partida', 'inicio', 'grupo', 'prueba', 'trio', 'turno', 'fila', 'columna', 'recomendada_fila', 'recomendada_columna', 'salio', 'p6', 'p7', 'p8', 'p9', 'prob_ganar', 'puntaje', 'nota', 'tipo']];
+  // Las casillas capturadas después del trío van con tipo "resto" y sin turno.
+  for (const g of finished()) g.moves.concat(g.after || []).forEach((m, i) => { const p = m.p || {}, rc = m.rec; rows.push([g.id, g.start, g.arm, g.test ? 'si' : 'no', g.outcome, i < g.moves.length ? i + 1 : '', Math.floor(m.cell / 4) + 1, m.cell % 4 + 1, rc == null ? '' : Math.floor(rc / 4) + 1, rc == null ? '' : rc % 4 + 1, m.v, p[6], p[7], p[8], p[9], m.win, m.score, g.note, i < g.moves.length ? 'jugada' : 'resto']); });
   deliver(`anti6-historial-${stamp()}.csv`, 'text/csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n'));
 };
 $('import').onclick = () => $('file').click();

@@ -38,6 +38,13 @@
     return p.map(x => x / z);
   }
 
+  /* Probabilidad de acabar en 7, 8 o 9 usando solo el conteo. Es la que se muestra:
+     la del solver sirve para ordenar casillas, pero sale optimista. */
+  function winChance(model, c) {
+    const post = model.wins.map((w, i) => w * [1, 1.5, 3][c[i]]);
+    return 1 - post[0] / post.reduce((a, b) => a + b, 0);
+  }
+
   function cellProbs(model, c, cell) {
     const p = nextProbs(model, c), s = p[0] * model.factor[cell], z = s + 1 - p[0];
     return [s / z, p[1] / z, p[2] / z, p[3] / z];
@@ -105,6 +112,6 @@
     return Math.min(1, s);
   }
 
-  root.Anti6 = { VALUES, N, SEED, train, nextProbs, cellProbs, makeSolver, counts, outcome, drawArm, fisher };
+  root.Anti6 = { VALUES, N, SEED, train, nextProbs, winChance, cellProbs, makeSolver, counts, outcome, drawArm, fisher };
   if (typeof module !== 'undefined') module.exports = root.Anti6;
 })(typeof window !== 'undefined' ? window : globalThis);
